@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游图像检索系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>旅游图像检索系统</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">首页</a></li>
+            <li><a href="{{ url_for('history') }}">历史记录</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <section class="upload-section">
+            <h2>上传图像</h2>
+            <form id="upload-form" enctype="multipart/form-data">
+                <input type="file" name="image" accept="image/*" required>
+                <button type="submit">检索相似图像</button>
+            </form>
+        </section>
+        
+        <section class="results-section">
+            <h2>检索结果</h2>
+            <div id="results">
+                <p>请上传图像进行检索</p>
+            </div>
+        </section>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

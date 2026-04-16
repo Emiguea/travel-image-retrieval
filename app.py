@@ -4,8 +4,6 @@ from flask_caching import Cache
 from config import Config
 from routes import setup_routes
 from models import init_db
-from redis import Redis
-from rq import Queue
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -14,11 +12,6 @@ CORS(app)
 # 初始化缓存
 cache = Cache(app)
 app.cache = cache
-
-# 初始化 RQ
-redis_conn = Redis(host='localhost', port=6379, db=0)
-q = Queue(connection=redis_conn)
-app.queue = q
 
 # 初始化数据库
 init_db(app)

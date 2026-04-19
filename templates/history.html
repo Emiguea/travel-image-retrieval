@@ -10,14 +10,15 @@
     <header>
         <h1>旅游图像检索系统</h1>
     </header>
-    
+
     <nav>
         <ul>
             <li><a href="{{ url_for('index') }}">首页</a></li>
             <li><a href="{{ url_for('history') }}">历史记录</a></li>
+            <li><a href="{{ url_for('favorites') }}">收藏景点</a></li>
         </ul>
     </nav>
-    
+
     <div class="container">
         <section class="history-section">
             <h2>检索历史</h2>
@@ -26,7 +27,7 @@
             </div>
         </section>
     </div>
-    
+
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

@@ -10,14 +10,15 @@
     <header>
         <h1>旅游图像检索系统</h1>
     </header>
-    
+
     <nav>
         <ul>
             <li><a href="{{ url_for('index') }}">首页</a></li>
             <li><a href="{{ url_for('history') }}">历史记录</a></li>
+            <li><a href="{{ url_for('favorites') }}">收藏景点</a></li>
         </ul>
     </nav>
-    
+
     <div class="container">
         <section class="upload-section">
             <h2>上传图像</h2>
@@ -26,7 +27,7 @@
                 <button type="submit">检索相似图像</button>
             </form>
         </section>
-        
+
         <section class="results-section">
             <h2>检索结果</h2>
             <div id="results">
@@ -34,7 +35,83 @@
             </div>
         </section>
     </div>
-    
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadForm = document.getElementById('upload-form');
+            if (uploadForm) {
+                uploadForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const resultsDiv = document.getElementById('results');
+
+                    resultsDiv.innerHTML = '<p>正在处理...</p>';
+
+                    fetch('/api/retrieve', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            resultsDiv.innerHTML = `<p class="error">错误: ${data.error}</p>`;
+                        } else {
+                            displayResults(data.results);
+                        }
+                    })
+                    .catch(error => {
+                        resultsDiv.innerHTML = `<p class="error">请求失败: ${error.message}</p>`;
+                    });
+                });
+            }
+
+            function displayResults(results) {
+                const resultsDiv = document.getElementById('results');
+                if (results.length === 0) {
+                    resultsDiv.innerHTML = '<p>未找到相似图像</p>';
+                    return;
+                }
+
+                let html = '<div class="image-grid">';
+                results.forEach(result => {
+                    const imageName = result.image_path.split('/').pop() || result.image_path.split('\\').pop();
+                    html += `
+                        <div class="image-item">
+                            <img src="${result.image_path}" alt="相似图像">
+                            <p>${imageName}</p>
+                            <button onclick="addToFavorites('${result.image_path}', '${imageName}')">收藏</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                resultsDiv.innerHTML = html;
+            }
+
+            window.addToFavorites = function(imagePath, imageName) {
+                fetch('/api/favorites', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        image_path: imagePath,
+                        image_name: imageName,
+                        description: ''
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        alert('收藏成功！');
+                    }
+                })
+                .catch(error => {
+                    alert('收藏失败: ' + error.message);
+                });
+            };
+        });
+    </script>
 </body>
 </html>

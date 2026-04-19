@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收藏景点 - 旅游图像检索系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>旅游图像检索系统</h1>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">首页</a></li>
+            <li><a href="{{ url_for('history') }}">历史记录</a></li>
+            <li><a href="{{ url_for('favorites') }}">收藏景点</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <section class="history-section">
+            <h2>我的收藏</h2>
+            <div id="favorites">
+                <p>加载中...</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFavorites();
+
+            function loadFavorites(page = 1) {
+                const favoritesDiv = document.getElementById('favorites');
+                favoritesDiv.innerHTML = '<p>加载中...</p>';
+
+                fetch(`/api/favorites?page=${page}&per_page=20`)
+                    .then(response => response.json())
+                    .then(data => {
+                        displayFavorites(data);
+                    })
+                    .catch(error => {
+                        favoritesDiv.innerHTML = `<p class="error">加载失败: ${error.message}</p>`;
+                    });
+            }
+
+            function displayFavorites(data) {
+                const favoritesDiv = document.getElementById('favorites');
+                if (!data.items || data.items.length === 0) {
+                    favoritesDiv.innerHTML = '<p>暂无收藏景点</p>';
+                    return;
+                }
+
+                let html = '<div class="image-grid">';
+                data.items.forEach(item => {
+                    html += `
+                        <div class="image-item">
+                            <img src="${item.image_path}" alt="${item.image_name}">
+                            <p>${item.image_name}</p>
+                            <button onclick="removeFavorite(${item.id})">删除</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                if (data.pages > 1) {
+                    html += '<div class="pagination">';
+                    for (let i = 1; i <= data.pages; i++) {
+                        html += `<a href="#" ${i === data.current_page ? 'class="active"' : ''} onclick="loadFavorites(${i}); return false;">${i}</a>`;
+                    }
+                    html += '</div>';
+                }
+
+                favoritesDiv.innerHTML = html;
+            }
+
+            window.removeFavorite = function(id) {
+                if (!confirm('确定要删除这个收藏吗？')) return;
+
+                fetch(`/api/favorites/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert('删除失败: ' + data.error);
+                    } else {
+                        alert('删除成功');
+                        loadFavorites();
+                    }
+                })
+                .catch(error => {
+                    alert('删除失败: ' + error.message);
+                });
+            };
+
+            window.loadFavorites = loadFavorites;
+        });
+    </script>
+</body>
+</html>

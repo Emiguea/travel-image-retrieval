@@ -6,15 +6,19 @@ class FavoriteService:
         pass
 
     def add_favorite(self, data):
-        favorite = Favorite(
-            image_path=data.get('image_path'),
-            image_name=data.get('image_name'),
-            description=data.get('description'),
-            created_at=datetime.utcnow()
-        )
-        db.session.add(favorite)
-        db.session.commit()
-        return favorite.id
+        try:
+            favorite = Favorite(
+                image_path=data.get('image_path'),
+                image_name=data.get('image_name'),
+                description=data.get('description'),
+                created_at=datetime.utcnow()
+            )
+            db.session.add(favorite)
+            db.session.commit()
+            return favorite.id
+        except Exception as e:
+            db.session.rollback()
+            raise e
 
     def get_favorites(self, page=1, per_page=20):
         paginated_favorites = Favorite.query.order_by(Favorite.created_at.desc()).paginate(
@@ -49,12 +53,16 @@ class FavoriteService:
         }
 
     def delete_favorite(self, favorite_id):
-        favorite = Favorite.query.get(favorite_id)
-        if not favorite:
-            return False
-        db.session.delete(favorite)
-        db.session.commit()
-        return True
+        try:
+            favorite = Favorite.query.get(favorite_id)
+            if not favorite:
+                return False
+            db.session.delete(favorite)
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            raise e
 
     def check_favorite_exists(self, image_path):
         favorite = Favorite.query.filter_by(image_path=image_path).first()
